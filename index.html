@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SKY CRED — Check the sky's credit score</title>
+  <meta name="description" content="SKY CRED turns live weather into a simple, human read. Search any city, check the sky's score, and know before you step out." />
+  <meta name="theme-color" content="#050506" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d8ff3e'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23050506'%3ES%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-orb ambient-orb--lime"></span>
+    <span class="ambient-orb ambient-orb--violet"></span>
+    <span class="ambient-orb ambient-orb--cyan"></span>
+    <span class="ambient-grain"></span>
+  </div>
+
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-word">SKY <em>CRED</em></span>
+      </a>
+      <p class="tagline">Check the sky's credit score before you step out.</p>
+    </header>
+
+    <main class="app" id="app">
+      <section class="search-section" aria-labelledby="search-heading">
+        <h1 class="sr-only" id="search-heading">Search current weather by city</h1>
+
+        <form class="search-form" id="search-form" novalidate>
+          <div class="search-field" id="search-field">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.4-3.4"></path>
+            </svg>
+            <label class="sr-only" for="city-input">City name</label>
+            <input
+              id="city-input"
+              name="city"
+              type="text"
+              placeholder="Search any city…"
+              autocomplete="off"
+              autocapitalize="words"
+              spellcheck="false"
+              value="Mumbai"
+            />
+            <button type="button" class="clear-btn" id="clear-btn" aria-label="Clear city search" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18"></path>
+              </svg>
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="search-btn">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-label">Search</span>
+            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
+          </button>
+        </form>
+
+        <p class="field-error" id="search-error" role="alert" hidden></p>
+
+        <div class="popular" aria-labelledby="popular-label">
+          <span class="eyebrow" id="popular-label">Popular</span>
+          <div class="chips" id="city-chips" role="group" aria-label="Popular cities"></div>
+        </div>
+      </section>
+
+      <div class="status-banner" id="status-banner" role="alert" hidden>
+        <span class="status-icon" aria-hidden="true">!</span>
+        <div class="status-copy">
+          <strong id="status-title"></strong>
+          <p id="status-message"></p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="retry-btn">Retry</button>
+      </div>
+
+      <section class="dashboard" aria-label="Current weather for the selected city">
+        <article class="card weather-card" id="weather-card" aria-busy="true">
+          <div class="weather-glow" aria-hidden="true"></div>
+
+          <div class="weather-top">
+            <div class="weather-location">
+              <p class="eyebrow">Current conditions</p>
+              <div class="location-row">
+                <h2 class="city-name" id="city-name">—</h2>
+                <span class="country-pill" id="country">—</span>
+              </div>
+              <p class="muted small" id="local-time">—</p>
+            </div>
+
+            <div class="condition-badge">
+              <img id="condition-icon" src="" alt="" width="64" height="64" />
+              <span class="condition-text" id="condition-text">—</span>
+            </div>
+          </div>
+
+          <div class="temp-row">
+            <p class="temp" aria-live="polite">
+              <span id="temp-c">—</span><span class="deg">°C</span>
+            </p>
+            <div class="temp-meta">
+              <p class="muted" id="feels-like">Feels like —</p>
+              <p class="muted" id="temp-f">—</p>
+            </div>
+          </div>
+
+          <div class="weather-foot">
+            <span id="last-updated">Awaiting weather data</span>
+            <span class="dot" aria-hidden="true"></span>
+            <span id="region">—</span>
+          </div>
+
+          <div class="card-loading" aria-hidden="true"><span></span></div>
+        </article>
+
+        <article class="card score-card" id="score-card" aria-busy="true">
+          <div class="score-head">
+            <p class="eyebrow">Sky score</p>
+            <span class="mini-pill">App-generated</span>
+          </div>
+
+          <div class="gauge" id="gauge" style="--score: 0" data-band="high" role="img" aria-label="Sky score loading">
+            <div class="gauge-inner">
+              <span class="score-value" id="score-value">—</span>
+              <span class="score-out">/ 100</span>
+            </div>
+          </div>
+
+          <div class="personality">
+            <h3 id="personality-title">Reading the sky…</h3>
+            <p id="personality-desc">Your plain-language weather read appears here.</p>
+          </div>
+
+          <p class="disclaimer">An interpretation of the weather, not a real credit score.</p>
+        </article>
+      </section>
+
+      <section class="metrics" aria-label="Primary weather metrics">
+        <article class="card metric-card">
+          <div class="metric-top">
+            <span class="metric-icon metric-icon--cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3.5c3.2 4.1 5.5 7 5.5 9.7a5.5 5.5 0 1 1-11 0C6.5 10.5 8.8 7.6 12 3.5Z"></path>
+              </svg>
+            </span>
+            <span class="eyebrow">Humidity</span>
+          </div>
+          <p class="metric-value"><span id="humidity-value">—</span><span class="metric-unit">%</span></p>
+          <div class="meter" aria-hidden="true"><span id="humidity-bar" style="width: 0%"></span></div>
+          <p class="metric-note" id="humidity-note">—</p>
+        </article>
+
+        <article class="card metric-card">
+          <div class="metric-top">
+            <span class="metric-icon metric-icon--lime" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 8h11a3 3 0 1 0-3-3"></path>
+                <path d="M3 12h15a3 3 0 1 1-3 3"></path>
+                <path d="M3 16h8"></path>
+              </svg>
+            </span>
+            <span class="eyebrow">Wind</span>
+          </div>
+          <p class="metric-value"><span id="wind-value">—</span><span class="metric-unit">km/h</span></p>
+          <div class="meter" aria-hidden="true"><span id="wind-bar" style="width: 0%"></span></div>
+          <p class="metric-note" id="wind-note">—</p>
+        </article>
+
+        <article class="card metric-card">
+          <div class="metric-top">
+            <span class="metric-icon metric-icon--violet" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+              </svg>
+            </span>
+            <span class="eyebrow">UV index</span>
+          </div>
+          <p class="metric-value"><span id="uv-value">—</span><span class="metric-unit">index</span></p>
+          <div class="meter" aria-hidden="true"><span id="uv-bar" style="width: 0%"></span></div>
+          <p class="metric-note" id="uv-note">—</p>
+        </article>
+      </section>
+
+      <section class="card details-card" aria-labelledby="details-heading">
+        <div class="section-head">
+          <p class="eyebrow" id="details-heading">More detail</p>
+          <span class="mini-pill" id="details-city">—</span>
+        </div>
+        <dl class="detail-grid">
+          <div class="detail-item">
+            <dt>Cloud cover</dt>
+            <dd id="cloud-value">—</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Visibility</dt>
+            <dd id="visibility-value">—</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Pressure</dt>
+            <dd id="pressure-value">—</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Wind</dt>
+            <dd id="wind-detail">—</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Temperature</dt>
+            <dd id="temp-f-detail">—</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Last updated</dt>
+            <dd id="updated-detail">—</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card json-card" aria-labelledby="json-heading">
+        <div class="json-head">
+          <div>
+            <p class="eyebrow">Developer</p>
+            <h2 class="json-title" id="json-heading">API response</h2>
+          </div>
+          <div class="json-actions">
+            <div class="tabs" role="tablist" aria-label="JSON representation">
+              <button type="button" class="tab" id="tab-formatted" role="tab" aria-selected="true" aria-controls="json-panel" data-view="formatted">Formatted</button>
+              <button type="button" class="tab" id="tab-raw" role="tab" aria-selected="false" aria-controls="json-panel" data-view="raw" tabindex="-1">Raw</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-copy" id="copy-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                <path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"></path>
+              </svg>
+              <span id="copy-label">Copy</span>
+            </button>
+          </div>
+        </div>
+        <pre class="json-panel" id="json-panel" role="tabpanel" aria-labelledby="tab-formatted" tabindex="0">Waiting for the first weather response…</pre>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Weather data by <a href="https://www.weatherapi.com/" target="_blank" rel="noopener noreferrer">WeatherAPI</a>. Built for the SKY CRED brief.</p>
+      <p class="footer-note">Sky score and personalities are app-generated interpretations — not a real credit score, forecast, or safety guarantee.</p>
+    </footer>
+
+    <p class="sr-only" id="live-status" aria-live="polite"></p>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
