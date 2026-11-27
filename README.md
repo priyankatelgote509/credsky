@@ -6,6 +6,8 @@ A lightweight, CRED-inspired weather dashboard built with plain HTML, CSS and va
 
 Live data: [WeatherAPI](https://www.weatherapi.com/) `current.json`.
 
+**Live app:** https://credsky-delta.vercel.app
+
 ## Run locally
 
 No build step, no dependencies.
@@ -88,3 +90,12 @@ Requests use `AbortController` plus a monotonically increasing sequence number, 
 ## Deploy
 
 Static site — any static host works. On Vercel, import the repo and keep the default settings (no framework, root directory `./`).
+
+The current production deployment was created through the Vercel API because the Vercel account does not yet have a GitHub Login Connection. To make every push to `main` deploy automatically, connect `priyankatelgote509/credsky` under **Vercel → Project → Settings → Git** once.
+
+## Test results
+
+- Functional flows tested in Chromium against the live API: initial Mumbai load, button search, Enter search, chip selection, invalid city, empty input, network failure + retry, JSON tabs, copy, stale-response protection.
+- No horizontal overflow measured at 390, 768, 1024 and 1440 px.
+- Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
+
